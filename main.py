@@ -23,6 +23,10 @@ def main():
     # this file fails loudly instead of emitting a broken entry image.
     if len(data) != 181526 or data[:2] != b"\xff\xd8" or data[-2:] != b"\xff\xd9":
         raise SystemExit("embedded image is corrupt")
+    # Gate guard: the entry image must stay within the 1 MiB cap, so a
+    # future re-embed at higher quality fails here instead of at judging.
+    if len(data) > 1024 * 1024:
+        raise SystemExit("embedded image exceeds the 1 MiB gate")
     out_dir = os.path.dirname(OUTPUT)
     os.makedirs(out_dir, exist_ok=True)
     # Atomic publish: write to a temp file in the same directory, fsync it,
